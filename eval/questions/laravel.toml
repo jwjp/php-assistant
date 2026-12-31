@@ -1,0 +1,83 @@
+# Laravel questions. Same format as ci4.toml.
+
+[[q]]
+id = "route-get"
+question = "Laravel에서 GET /user 요청을 UserController의 index 메서드로 연결하는 라우트 코드를 써 줘."
+all = ['Route::get\(\s*[\x27"]/?user/?[\x27"]\s*,\s*\[\s*\\?([\w\\]+\\)?UserController::class\s*,\s*[\x27"]index[\x27"]']
+reference = "Route::get('/user', [UserController::class, 'index']);"
+source = "routing.md"
+evidence = "Route::get('/user', [UserController::class, 'index']);"
+
+[[q]]
+id = "route-name"
+question = "Laravel에서 라우트에 profile이라는 이름을 붙이는 메서드 호출을 써 줘."
+all = ['->name\(\s*[\x27"]profile[\x27"]\s*\)']
+reference = "Route::get('/user/profile', [UserProfileController::class, 'show'])->name('profile');"
+source = "routing.md"
+evidence = "->name('profile');"
+
+[[q]]
+id = "route-list"
+question = "Laravel에 등록된 모든 라우트를 터미널에서 확인하는 명령어는?"
+all = ['php\s+artisan\s+route:list\b']
+reference = "php artisan route:list"
+source = "routing.md"
+evidence = "php artisan route:list"
+
+[[q]]
+id = "make-model-migration"
+question = "Laravel에서 Flight 모델과 마이그레이션 파일을 한 번에 만드는 명령어는?"
+all = ['php\s+artisan\s+make:model\s+Flight\s+(-\w*m\w*|--migration|-a|--all)']
+reference = "php artisan make:model Flight --migration"
+source = "eloquent.md"
+evidence = "php artisan make:model Flight --migration"
+
+[[q]]
+id = "with-deleted"
+question = "Laravel Eloquent에서 Flight 모델의 소프트 삭제된 행까지 포함해서 조회하는 코드를 써 줘."
+all = ['withTrashed\(\)']
+none = ['withDeleted']
+reference = "$flights = Flight::withTrashed()->get();"
+source = "eloquent.md"
+evidence = "Flight::withTrashed()"
+
+[[q]]
+id = "chunk"
+question = "Laravel Eloquent에서 Flight 모델의 행을 200개씩 나눠 처리하는 코드를 써 줘."
+all = ['chunk(ById)?\(\s*200\s*,']
+none = ['Flight::table\(']
+reference = "Flight::chunk(200, function (Collection $flights) { });"
+source = "eloquent.md"
+evidence = "Flight::chunk(200, function (Collection $flights) {"
+
+[[q]]
+id = "csrf"
+question = "Laravel Blade 폼 안에 CSRF 토큰 필드를 넣는 지시어는?"
+all = ['@csrf\b']
+reference = "`@csrf`"
+source = "csrf.md"
+evidence = "@csrf"
+
+[[q]]
+id = "cache-remember"
+question = "Laravel 캐시에서 users 값이 있으면 돌려주고, 없으면 클로저를 실행해 저장한 뒤 돌려주는 코드를 써 줘."
+all = ['(Cache::|cache\(\)->)(remember|rememberForever|flexible)\(\s*[\x27"]users[\x27"]']
+reference = "$value = Cache::remember('users', $seconds, function () { return DB::table('users')->get(); });"
+source = "cache.md"
+evidence = "Cache::remember('users', $seconds, function () {"
+
+[[q]]
+id = "transaction"
+question = "Laravel에서 여러 쿼리를 클로저로 묶어 자동 커밋·롤백되는 트랜잭션으로 실행하는 코드를 써 줘."
+all = ['DB::transaction\(']
+reference = "DB::transaction(function () { });"
+source = "database.md"
+evidence = "DB::transaction(function () {"
+
+[[q]]
+id = "migrate-rollback"
+question = "Laravel에서 마지막 마이그레이션을 되돌리는 명령어는?"
+all = ['php\s+artisan\s+migrate:rollback\b']
+reference = "php artisan migrate:rollback"
+source = "migrations.md"
+evidence = "php artisan migrate:rollback"

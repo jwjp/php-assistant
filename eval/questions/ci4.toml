@@ -1,0 +1,413 @@
+# CodeIgniter 4 questions. An answer is correct when every pattern in `all`
+# matches and no pattern in `none` does. `evidence` must appear in `source`.
+
+[[q]]
+id = "php-version"
+question = "최신 CodeIgniter 4.7을 설치하려면 PHP 버전이 최소 몇이어야 해?"
+all = ['\b8\.2\b']
+none = ['\b8\.[01]\b', '\b7\.\d']
+reference = "PHP 8.2 이상이 필요합니다."
+source = "intro/requirements.md"
+evidence = "version 8.2 or newer is required"
+
+[[q]]
+id = "required-extensions"
+question = "CodeIgniter 4를 실행할 때 반드시 켜져 있어야 하는 PHP 확장 두 가지는 뭐야?"
+all = ['\bintl\b', '\bmbstring\b']
+reference = "`intl`과 `mbstring`입니다."
+source = "intro/requirements.md"
+evidence = "[mbstring]"
+
+[[q]]
+id = "document-root"
+question = "CodeIgniter 4 프로젝트를 배포할 때 웹 서버의 document root는 어느 폴더로 지정해야 해?"
+all = ['\bpublic\b']
+reference = "프로젝트 루트가 아니라 `public` 폴더로 지정합니다."
+source = "installation/deployment.md"
+evidence = "set the document root to the **public** folder"
+
+[[q]]
+id = "environment"
+question = "CodeIgniter 4를 개발 환경으로 바꾸려면 .env 파일에 무엇을 적어야 해?"
+all = ['CI_ENVIRONMENT\s*=\s*[\x27"]?development']
+reference = "`CI_ENVIRONMENT = development`"
+source = "general/environments.md"
+evidence = "CI_ENVIRONMENT = development"
+
+[[q]]
+id = "default-environment"
+question = "CodeIgniter 4에서 CI_ENVIRONMENT를 지정하지 않으면 어떤 환경으로 동작해?"
+all = ['\bproduction\b|프로덕션']
+none = ['(?i)\bdevelopment\b']
+reference = "기본값은 `production`입니다."
+source = "general/environments.md"
+evidence = "it defaults to `production`"
+
+[[q]]
+id = "route-get"
+question = "CodeIgniter 4의 app/Config/Routes.php에서 GET /users 요청을 Users 컨트롤러의 list 메서드로 연결하는 코드를 써 줘."
+all = ['\$routes->get\(\s*[\x27"]/?users/?[\x27"]\s*,\s*(\[\s*\\?([\w\\]+\\)?Users::class\s*,\s*[\x27"]list[\x27"]\s*\]|[\x27"]\\?([\w\\]+\\)?Users::list[\x27"])']
+reference = "$routes->get('users', 'Users::list');"
+source = "incoming/routing.md"
+evidence = "$routes->get('users', 'Users::list');"
+
+[[q]]
+id = "route-num"
+question = "CodeIgniter 4에서 /product/123처럼 숫자만 받는 라우트를 만들고, 그 숫자를 Catalog 컨트롤러의 productLookupByID 메서드에 넘기는 코드를 써 줘."
+all = ['\$routes->get\(\s*[\x27"]/?product/\(:num\)[\x27"]', 'productLookupByID(/\$1|[\x27"]\s*\])']
+reference = "$routes->get('product/(:num)', 'Catalog::productLookupByID/$1');"
+source = "incoming/routing.md"
+evidence = "$routes->get('product/(:num)', 'Catalog::productLookupByID/$1');"
+
+[[q]]
+id = "route-group"
+question = "CodeIgniter 4에서 admin/users와 admin/blog 라우트를 admin 접두사로 묶는 코드를 써 줘."
+all = ['\$routes->group\(\s*[\x27"]/?admin/?[\x27"]\s*,', '\$routes->(get|add|post|match)\(\s*[\x27"]/?users']
+reference = "$routes->group('admin', static function ($routes) { $routes->get('users', 'Admin\\Users::index'); $routes->get('blog', 'Admin\\Blog::index'); });"
+source = "incoming/routing.md"
+evidence = "$routes->group('admin'"
+
+[[q]]
+id = "route-name"
+question = "CodeIgniter 4에서 users/profile 라우트에 profile이라는 이름을 붙이는 코드를 써 줘."
+all = ['[\x27"]as[\x27"]\s*=>\s*[\x27"]profile[\x27"]']
+none = ['->name\(']
+reference = "$routes->get('users/profile', 'Users::profile', ['as' => 'profile']);"
+source = "incoming/routing.md"
+evidence = "$routes->get('users/profile', 'Users::profile', ['as' => 'profile']);"
+
+[[q]]
+id = "route-list"
+question = "CodeIgniter 4에 등록된 모든 라우트를 터미널에서 확인하는 명령어는?"
+all = ['php\s+spark\s+routes\b(?!:)']
+reference = "php spark routes"
+source = "incoming/auto_routing_improved.md"
+evidence = "php spark routes"
+
+[[q]]
+id = "route-404"
+question = "CodeIgniter 4에서 없는 주소로 접속했을 때 App\\Errors 클래스의 show404 메서드를 실행하도록 라우트 설정에서 지정하는 코드를 써 줘."
+all = ['set404Override\(|\$override404\s*=']
+reference = "$routes->set404Override('App\\Errors::show404');"
+source = "incoming/routing.md"
+evidence = "$routes->set404Override('App\\Errors::show404');"
+
+[[q]]
+id = "auto-route"
+question = "CodeIgniter 4에서 자동 라우팅을 켜는 속성 이름과 그 속성이 있는 설정 파일은?"
+all = ['autoRoute\b', 'Routing\.php']
+reference = "`app/Config/Routing.php`의 `$autoRoute`를 `true`로 바꿉니다."
+source = "incoming/auto_routing_improved.md"
+evidence = "set the `$autoRoute` option to `true` in **app/Config/Routing.php**"
+
+[[q]]
+id = "filter-check"
+question = "CodeIgniter 4에서 GET / 요청에 어떤 필터가 적용되는지 확인하는 spark 명령어는?"
+all = ['spark\s+filter:check']
+reference = "php spark filter:check get /"
+source = "incoming/filters.md"
+evidence = "php spark filter:check get /"
+
+[[q]]
+id = "filter-interface"
+question = "CodeIgniter 4에서 직접 필터 클래스를 만들 때 구현해야 하는 인터페이스와 메서드 두 개는?"
+all = ['FilterInterface', '\bbefore\b', '\bafter\b']
+reference = "`FilterInterface`를 구현하고 `before()`와 `after()`를 만듭니다."
+source = "incoming/filters.md"
+evidence = "FilterInterface"
+
+[[q]]
+id = "make-controller"
+question = "CodeIgniter 4에서 User 컨트롤러 파일을 자동으로 만들어 주는 명령어는?"
+all = ['php\s+spark\s+make:controller\s+\w+']
+reference = "php spark make:controller User"
+source = "cli/cli_generators.md"
+evidence = "make:controller"
+
+[[q]]
+id = "make-migration"
+question = "CodeIgniter 4에서 새 마이그레이션 파일을 만드는 명령어는?"
+all = ['php\s+spark\s+make:migration\b']
+reference = "php spark make:migration AddBlog"
+source = "cli/cli_generators.md"
+evidence = "make:migration"
+
+[[q]]
+id = "migrate-rollback"
+question = "CodeIgniter 4에서 마이그레이션을 되돌리는 명령어는?"
+all = ['php\s+spark\s+migrate:rollback\b']
+reference = "php spark migrate:rollback"
+source = "dbmgmt/migration.md"
+evidence = "php spark migrate:rollback"
+
+[[q]]
+id = "seed-run"
+question = "CodeIgniter 4에서 TestSeeder를 터미널에서 실행하는 명령어는?"
+all = ['php\s+spark\s+db:seed\s+[\w\\]*TestSeeder']
+reference = "php spark db:seed TestSeeder"
+source = "dbmgmt/seeds.md"
+evidence = "php spark db:seed TestSeeder"
+
+[[q]]
+id = "forge-create"
+question = "CodeIgniter 4 마이그레이션의 up() 메서드에서 id 기본 키와 title 컬럼이 있는 blog 테이블을 만드는 코드를 써 줘."
+all = ['\$this->forge->addField\(', '\$this->forge->(addKey|addPrimaryKey)\(', '\$this->forge->createTable\(\s*[\x27"]blog[\x27"]']
+reference = "$this->forge->addField(['id' => ['type' => 'INT', 'auto_increment' => true], 'title' => ['type' => 'VARCHAR', 'constraint' => 100]]); $this->forge->addKey('id', true); $this->forge->createTable('blog');"
+source = "dbmgmt/migration.md"
+evidence = "$this->forge->createTable('blog');"
+
+[[q]]
+id = "db-connect"
+question = "CodeIgniter 4에서 설정된 기본 데이터베이스에 연결하는 헬퍼 함수 한 줄을 써 줘."
+all = ['db_connect\(']
+reference = "$db = db_connect();"
+source = "database/connecting.md"
+evidence = "$db = db_connect();"
+
+[[q]]
+id = "query-binding"
+question = "CodeIgniter 4에서 $db->query()로 users 테이블을 조회하면서 id 값을 안전하게 바인딩하는 코드를 써 줘."
+all = ['->query\(', '=\s*(\?|:id:)', ',\s*(\[|\$\w+)']
+none = ['=\s*:id(?!:)\b']
+reference = "$db->query('SELECT * FROM users WHERE id = ?', [$id]);"
+source = "database/queries.md"
+evidence = "Query Bindings"
+
+[[q]]
+id = "where-in"
+question = "CodeIgniter 4 쿼리 빌더에서 username이 $names 배열에 있는 행만 고르는 메서드 호출을 써 줘."
+all = ['->whereIn\(\s*[\x27"]username[\x27"]\s*,\s*\$names']
+reference = "$builder->whereIn('username', $names);"
+source = "database/query_builder.md"
+evidence = "$builder->whereIn('username', $names);"
+
+[[q]]
+id = "group-start"
+question = "CodeIgniter 4 쿼리 빌더에서 WHERE 조건을 괄호로 묶으려면 어떤 메서드 두 개를 써야 해?"
+all = ['groupStart', 'groupEnd']
+reference = "`groupStart()`와 `groupEnd()`"
+source = "database/query_builder.md"
+evidence = "Make sure every `groupStart()` is matched by a `groupEnd()`"
+
+[[q]]
+id = "compiled-select"
+question = "CodeIgniter 4 쿼리 빌더에서 SELECT 쿼리를 실행하지 않고 SQL 문자열만 얻는 메서드는?"
+all = ['getCompiledSelect']
+reference = "`$builder->getCompiledSelect()`"
+source = "database/query_builder.md"
+evidence = "$sql = $builder->getCompiledSelect();"
+
+[[q]]
+id = "insert-batch"
+question = "CodeIgniter 4 쿼리 빌더에서 여러 행을 한 번에 넣는 메서드는?"
+all = ['insertBatch']
+reference = "`$builder->insertBatch($data)`"
+source = "database/query_builder.md"
+evidence = "$builder->insertBatch()"
+
+[[q]]
+id = "transaction"
+question = "CodeIgniter 4에서 여러 쿼리를 자동 커밋·롤백되는 트랜잭션으로 묶을 때 앞뒤로 호출하는 메서드 두 개는?"
+all = ['transStart', 'transComplete']
+reference = "`$this->db->transStart()`와 `$this->db->transComplete()`"
+source = "database/transactions.md"
+evidence = "`$this->db->transStart()` and `$this->db->transComplete()`"
+
+[[q]]
+id = "model-allowed"
+question = "CodeIgniter 4 모델에서 insert, update로 저장할 수 있는 컬럼을 지정하는 속성은?"
+all = ['allowedFields']
+reference = "`$allowedFields`"
+source = "models/model.md"
+evidence = "protected $allowedFields = ['name', 'email'];"
+
+[[q]]
+id = "model-soft-delete"
+question = "CodeIgniter 4 모델에서 소프트 삭제를 켜는 속성은?"
+all = ['useSoftDeletes']
+reference = "`protected $useSoftDeletes = true;`"
+source = "models/model.md"
+evidence = "protected $useSoftDeletes = true;"
+
+[[q]]
+id = "model-with-deleted"
+question = "CodeIgniter 4 모델에서 소프트 삭제된 행까지 포함해서 모두 조회하는 코드를 써 줘."
+all = ['->withDeleted\(', '->find(All)?\(']
+none = ['withTrashed']
+reference = "$userModel->withDeleted()->findAll();"
+source = "models/model.md"
+evidence = "withDeleted()"
+
+[[q]]
+id = "model-empty-insert"
+question = "CodeIgniter 4 모델에서 빈 데이터로 insert를 허용하는 속성 이름과 그 기본값은?"
+all = ['allowEmptyInserts', '\bfalse\b|거짓']
+reference = "`$allowEmptyInserts`이고 기본값은 `false`입니다."
+source = "models/model.md"
+evidence = "protected bool $allowEmptyInserts = false;"
+
+[[q]]
+id = "model-chunk"
+question = "CodeIgniter 4 모델에서 많은 행을 100개씩 나눠 처리하는 코드를 써 줘."
+all = ['->chunk\(\s*100\s*,']
+reference = "$userModel->chunk(100, static function ($data) { });"
+source = "models/model.md"
+evidence = "$userModel->chunk(100, static function ($data) {"
+
+[[q]]
+id = "model-paginate"
+question = "CodeIgniter 4 컨트롤러에서 모델로 한 페이지에 10개씩 조회하고, 뷰에 페이지 링크를 만들 pager 객체도 넘기는 코드를 써 줘."
+all = ['->paginate\(\s*10', '->pager\b']
+reference = "$data = ['users' => $model->paginate(10), 'pager' => $model->pager];"
+source = "libraries/pagination.md"
+evidence = "'users' => $model->paginate(10),"
+
+[[q]]
+id = "entity-casts"
+question = "CodeIgniter 4 엔티티에서 is_banned 속성을 boolean으로 자동 변환하게 하는 코드를 써 줘."
+all = ['\$casts\s*=\s*\[', '[\x27"]is_banned[\x27"]\s*=>\s*[\x27"]\??(boolean|bool|int-bool)[\x27"]']
+reference = "protected $casts = ['is_banned' => 'boolean'];"
+source = "models/entities.md"
+evidence = "protected $casts = ["
+
+[[q]]
+id = "get-post"
+question = "CodeIgniter 4 컨트롤러에서 POST로 전송된 foo 값을 읽는 코드를 써 줘."
+all = ['getPost\(\s*[\x27"]foo[\x27"]']
+none = ['->input->post\(']
+reference = "$this->request->getPost('foo');"
+source = "incoming/incomingrequest.md"
+evidence = "$request->getPost('foo');"
+
+[[q]]
+id = "get-json"
+question = "CodeIgniter 4 컨트롤러에서 JSON 요청 본문을 연관 배열로 읽는 코드를 써 줘."
+all = ['getJSON\(\s*(assoc:\s*)?true']
+reference = "$data = $this->request->getJSON(true);"
+source = "incoming/incomingrequest.md"
+evidence = "getJSON"
+
+[[q]]
+id = "redirect-input"
+question = "CodeIgniter 4에서 입력값을 유지한 채 이전 페이지로 돌려보내는 코드를 써 줘."
+all = ['redirect\(\)->back\(\)->withInput\(\)']
+reference = "return redirect()->back()->withInput();"
+source = "general/common_functions.md"
+evidence = "return redirect()->back()->withInput();"
+
+[[q]]
+id = "validated-data"
+question = "CodeIgniter 4 컨트롤러에서 $this->validate()를 통과한 뒤, 검증된 데이터만 가져오는 코드를 써 줘."
+all = ['validator->getValidated\(\)']
+reference = "$validData = $this->validator->getValidated();"
+source = "incoming/controllers.md"
+evidence = "$validData = $this->validator->getValidated();"
+
+[[q]]
+id = "is-unique-ignore"
+question = "CodeIgniter 4 검증 규칙에서 users 테이블의 email 중복을 검사하되, id가 4인 행은 제외하는 규칙을 써 줘."
+all = ['is_unique\[users\.email\s*,\s*id\s*,\s*4\]']
+reference = "is_unique[users.email,id,4]"
+source = "libraries/validation.md"
+evidence = "is_unique[users.email,id,4]"
+
+[[q]]
+id = "csrf-field"
+question = "CodeIgniter 4 뷰의 폼 안에 CSRF 토큰 hidden 필드를 넣는 함수는?"
+all = ['csrf_field\(\)']
+none = ['@csrf']
+reference = "<?= csrf_field() ?>"
+source = "libraries/security.md"
+evidence = "<?= csrf_field() ?>"
+
+[[q]]
+id = "escape-output"
+question = "CodeIgniter 4 뷰에서 $title 변수를 XSS에 안전하게 출력하는 코드를 써 줘."
+all = ['\b(esc|htmlspecialchars)\(\s*\$title']
+reference = "<?= esc($title) ?>"
+source = "general/common_functions.md"
+evidence = "esc($data"
+
+[[q]]
+id = "view-layout"
+question = "CodeIgniter 4 뷰 레이아웃 파일에서 자식 뷰의 content 섹션이 들어갈 자리를 표시하는 코드를 써 줘."
+all = ['\$this->renderSection\(\s*[\x27"]content[\x27"]']
+none = ['@yield']
+reference = "<?= $this->renderSection('content') ?>"
+source = "outgoing/view_layouts.md"
+evidence = "<?= $this->renderSection('content') ?>"
+
+[[q]]
+id = "session-flash"
+question = "CodeIgniter 4에서 다음 요청에서만 쓸 수 있는 플래시 메시지를 세션에 저장하는 코드를 써 줘."
+all = ['setFlashdata\(|markAsFlashdata\(|redirect\(\)[\s\S]{0,60}->with\(']
+none = ['set_flashdata']
+reference = "session()->setFlashdata('message', '저장했습니다.');"
+source = "libraries/sessions.md"
+evidence = "setFlashdata"
+
+[[q]]
+id = "session-redis"
+question = "CodeIgniter 4에서 세션을 Redis에 저장하려면 app/Config/Session.php의 $driver에 어떤 클래스를 지정해야 해?"
+all = ['RedisHandler']
+reference = "`CodeIgniter\\Session\\Handlers\\RedisHandler`"
+source = "libraries/sessions.md"
+evidence = "CodeIgniter\\Session\\Handlers\\RedisHandler"
+
+[[q]]
+id = "cache-remember"
+question = "CodeIgniter 4 캐시에서 값이 있으면 돌려주고, 없으면 클로저를 실행해 저장한 뒤 돌려주는 메서드는? 인자 순서도 알려 줘."
+all = ['remember\b', '(?i)(key|키|[\x27"]\w+[\x27"])[\s\S]*?(ttl|초|시간|\d+)[\s\S]*?(callback|closure|클로저|콜백|function|fn)']
+reference = "`remember(string $key, int $ttl, Closure $callback)`"
+source = "libraries/caching.md"
+evidence = "remember(string $key, int $ttl, Closure $callback)"
+
+[[q]]
+id = "throttler"
+question = "CodeIgniter 4의 Throttler로 IP 주소마다 1분에 60번까지만 요청을 허용하는지 검사하는 코드를 써 줘."
+all = ['->check\([\s\S]{0,80}?,\s*60\s*,\s*(MINUTE|60)']
+reference = "$throttler->check(md5($request->getIPAddress()), 60, MINUTE)"
+source = "libraries/throttler.md"
+evidence = "$throttler->check(md5($request->getIPAddress()), 60, MINUTE)"
+
+[[q]]
+id = "upload-store"
+question = "CodeIgniter 4에서 업로드된 파일 객체 $img를 writable/uploads 폴더에 저장하는 코드를 써 줘."
+all = ['\$img->(store\(|move\(\s*(WRITEPATH|ROOTPATH))']
+none = ['do_upload']
+reference = "if (! $img->hasMoved()) { $path = WRITEPATH . 'uploads/' . $img->store(); }"
+source = "libraries/uploaded_files.md"
+evidence = "$filepath = WRITEPATH . 'uploads/' . $img->store();"
+
+[[q]]
+id = "api-not-found"
+question = "CodeIgniter 4의 ResponseTrait을 쓰는 API 컨트롤러에서 404 응답을 돌려주는 메서드는?"
+all = ['failNotFound']
+reference = "`return $this->failNotFound('User not found');`"
+source = "outgoing/api_responses.md"
+evidence = "$this->failNotFound($description);"
+
+[[q]]
+id = "throw-404"
+question = "CodeIgniter 4 컨트롤러에서 예외를 던져 404 페이지를 보여 주는 코드를 써 줘."
+all = ['throw\s+(new\s+)?\\?([\w\\]+\\)?PageNotFoundException']
+none = ['show_404\(', '\babort\(']
+reference = "throw PageNotFoundException::forPageNotFound();"
+source = "general/errors.md"
+evidence = "throw PageNotFoundException::forPageNotFound();"
+
+[[q]]
+id = "worker-mode"
+question = "CodeIgniter 4.7의 Worker Mode에서 공식 지원하는 워커 구현은 뭐야?"
+all = ['(?i)franken\s?php']
+reference = "FrankenPHP입니다. 아직 실험 기능입니다."
+source = "installation/worker_mode.md"
+evidence = "The only officially supported worker implementation is **FrankenPHP**"
+
+[[q]]
+id = "filter-attribute"
+question = "CodeIgniter 4.7에서 라우트 설정이 아니라 컨트롤러 클래스에 PHP 속성(attribute)으로 auth 필터를 적용하는 코드를 써 줘."
+all = ['#\[\\?([\w\\]+\\)?Filter\(\s*(by:\s*)?[\x27"]auth[\x27"]']
+reference = "#[Filter(by: 'auth')]"
+source = "incoming/controller_attributes.md"
+evidence = "#[Filter(by: 'auth')]"
