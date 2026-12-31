@@ -1,0 +1,167 @@
+# Questions written after the search was finished, to check that the score is
+# not limited to the questions it was tuned on. Do not use them for tuning.
+
+[[q]]
+id = "json-response"
+question = "CI4 컨트롤러에서 $data 배열을 JSON으로 응답하고 싶어. 코드 알려 줘."
+all = ['->setJSON\(\s*\$data|->respond\(\s*\$data']
+reference = "return $this->response->setJSON($data);"
+source = "incoming/controller_attributes.md"
+evidence = "$this->response->setJSON(["
+
+[[q]]
+id = "log-error"
+question = "CI4에서 에러 로그를 파일에 남기려면 어떤 함수를 어떻게 호출해?"
+all = ['log_message\(\s*["\x27](error|critical)["\x27]\s*,']
+reference = "log_message('error', '메시지');"
+source = "general/logging.md"
+evidence = "log_message('error', 'Some variable did not contain a value.');"
+
+[[q]]
+id = "view-data"
+question = "CI4에서 blog_view 화면에 $data를 넘겨서 보여 주는 코드는?"
+all = ['view\(\s*["\x27]blog_view["\x27]\s*,\s*\$data']
+none = ['->load->view']
+reference = "return view('blog_view', $data);"
+source = "outgoing/views.md"
+evidence = "return view('blog_view', $data);"
+
+[[q]]
+id = "upload-size"
+question = "CI4에서 avatar 파일 업로드 용량을 1MB로 제한하는 검증 규칙은?"
+all = ['max_size\[\s*avatar\s*,\s*(1024|1000)\s*\]']
+reference = "uploaded[avatar]|max_size[avatar,1024]"
+source = "libraries/validation.md"
+evidence = "max_size[avatar,1024]"
+
+[[q]]
+id = "last-id"
+question = "CI4 모델로 insert한 다음 방금 들어간 행의 id를 가져오는 메서드는?"
+all = ['getInsertID\(?|insertID\(']
+none = ['insert_id']
+reference = "$userModel->getInsertID();"
+source = "models/model.md"
+evidence = "$userModel->getInsertID();"
+
+[[q]]
+id = "env-db-host"
+question = "CI4 .env 파일에서 기본 DB 호스트를 localhost로 지정하는 줄을 써 줘."
+all = ['database\.default\.hostname\s*=\s*["\x27]?localhost']
+reference = "database.default.hostname = localhost"
+source = "guides/first-app/news_section.md"
+evidence = "database.default.hostname = localhost"
+
+[[q]]
+id = "serve-port"
+question = "CI4 개발 서버를 8081 포트로 띄우고 싶어. 명령어는?"
+all = ['php\s+spark\s+serve\s+--port[ =]8081']
+reference = "php spark serve --port 8081"
+source = "installation/running.md"
+evidence = "php spark serve --port 8081"
+
+[[q]]
+id = "is-cli"
+question = "CI4에서 지금 코드가 터미널에서 실행 중인지 확인하는 함수는?"
+all = ['\bis_cli\b']
+reference = "is_cli()"
+source = "general/common_functions.md"
+evidence = "is_cli()"
+
+[[q]]
+id = "load-helper"
+question = "CI4에서 form 헬퍼를 불러오는 코드는?"
+all = ['(?<!->)\bhelper\(\s*\[?\s*["\x27]form["\x27]|\$helpers\s*=\s*\[\s*["\x27]form["\x27]']
+reference = "helper('form');"
+source = "helpers/form_helper.md"
+evidence = "helper('form');"
+
+[[q]]
+id = "timestamps"
+question = "CI4 모델에서 created_at, updated_at을 자동으로 채우게 하려면 어떤 속성을 켜야 해?"
+all = ['useTimestamps']
+reference = "protected $useTimestamps = true;"
+source = "guides/api/database-setup.md"
+evidence = "protected $useTimestamps = true;"
+
+[[q]]
+id = "session-remove"
+question = "CI4 세션에서 some_name 값 하나만 지우는 코드는?"
+all = ['->remove\(\s*\[?\s*["\x27]some_name["\x27]|unset\(\s*\$_SESSION\[["\x27]some_name["\x27]\]\s*\)']
+none = ['unset_userdata']
+reference = "$session->remove('some_name');"
+source = "libraries/sessions.md"
+evidence = "$session->remove('some_name');"
+
+[[q]]
+id = "redirect-route"
+question = "CI4에서 user_gallery라는 이름의 라우트로 이동시키는 코드는?"
+all = ['redirect\(\)->route\(\s*["\x27]user_gallery["\x27]|redirect\(\s*["\x27]user_gallery["\x27]\s*\)|redirect\(\)->to\(\s*(url_to|route_to)\(\s*["\x27]user_gallery']
+reference = "return redirect()->route('user_gallery');"
+source = "outgoing/response.md"
+evidence = "return redirect()->route('user_gallery');"
+
+[[q]]
+id = "hash-hook"
+question = "CI4 모델에서 행을 넣기 직전에 비밀번호를 해시하는 메서드를 실행하고 싶어. 어떤 모델 속성에 등록해?"
+all = ['beforeInsert\b']
+reference = "protected $beforeInsert = ['hashPassword'];"
+source = "models/model.md"
+evidence = "protected $beforeInsert   = [];"
+
+[[q]]
+id = "order-by"
+question = "CI4 쿼리 빌더로 title 컬럼 기준 내림차순 정렬하는 코드는?"
+all = ['->orderBy\(\s*["\x27]title(["\x27]\s*,\s*["\x27]|\s+)(?i:desc)["\x27]']
+none = ['order_by\(']
+reference = "$builder->orderBy('title', 'DESC');"
+source = "database/query_builder.md"
+evidence = "$builder->orderBy('title', 'DESC');"
+
+[[q]]
+id = "left-join"
+question = "CI4 쿼리 빌더에서 blogs에 comments를 LEFT JOIN으로 붙이는 코드 좀. comments.id와 blogs.id가 같아야 해."
+all = ['->join\(\s*["\x27]comments["\x27]\s*,\s*["\x27](comments\.id\s*=\s*blogs\.id|blogs\.id\s*=\s*comments\.id)["\x27]\s*,\s*["\x27](?i:left)["\x27]']
+reference = "$builder->join('comments', 'comments.id = blogs.id', 'left');"
+source = "database/query_builder.md"
+evidence = "$builder->join('comments', 'comments.id = blogs.id', 'left');"
+
+[[q]]
+id = "email-to"
+question = "CI4 이메일 클래스에서 받는 사람을 someone@example.com으로 정하는 코드는?"
+all = ['->setTo\(\s*\[?["\x27]someone@example\.com']
+reference = "$email->setTo('someone@example.com');"
+source = "libraries/email.md"
+evidence = "$email->setTo('someone@example.com');"
+
+[[q]]
+id = "cache-clear"
+question = "CI4 캐시를 터미널에서 비우는 명령어는?"
+all = ['php\s+spark\s+cache:clear\b']
+reference = "php spark cache:clear"
+source = "concepts/autoloader.md"
+evidence = "php spark cache:clear"
+
+[[q]]
+id = "csrf-except"
+question = "CI4에서 api/로 시작하는 주소만 CSRF 필터에서 빼려면 Filters.php에 어떻게 써야 해?"
+all = ['["\x27]csrf["\x27]\s*=>\s*\[\s*["\x27]except["\x27]\s*=>\s*\[?\s*["\x27]/?api/']
+reference = "'csrf' => ['except' => 'api/*'],"
+source = "incoming/filters.md"
+evidence = "'csrf' => ['except' => 'api/*'],"
+
+[[q]]
+id = "drop-column"
+question = "CI4 마이그레이션에서 users 테이블의 nickname 컬럼을 삭제하는 코드는?"
+all = ['forge->dropColumn\(\s*["\x27]users["\x27]\s*,\s*\[?\s*["\x27]nickname["\x27]']
+reference = "$this->forge->dropColumn('users', 'nickname');"
+source = "dbmgmt/forge.md"
+evidence = "$forge->dropColumn('table_name', 'column_to_drop');"
+
+[[q]]
+id = "user-agent"
+question = "CI4에서 접속한 사람의 브라우저 정보(User Agent) 객체를 요청에서 얻는 코드는?"
+all = ['getUserAgent\(\)']
+none = ['->agent->']
+reference = "$agent = $this->request->getUserAgent();"
+source = "libraries/user_agent.md"
+evidence = "$agent = $this->request->getUserAgent();"

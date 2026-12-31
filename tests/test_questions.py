@@ -7,14 +7,14 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 
-from eval.grading import FRAMEWORKS, is_correct, is_foreign, load  # noqa: E402
+from eval.grading import SETS, framework_of, is_correct, is_foreign, load  # noqa: E402
 
 
 class QuestionTest(unittest.TestCase):
     def each(self):
-        for framework in FRAMEWORKS:
-            for question in load(framework):
-                yield framework, question
+        for name in SETS:
+            for question in load(name):
+                yield framework_of(name), question
 
     def test_reference_is_correct_and_empty_answer_is_not(self):
         for framework, question in self.each():
@@ -32,6 +32,8 @@ class QuestionTest(unittest.TestCase):
             ("ci4", "route-list", "php spark routes:list", False),
             ("ci4", "upload-store", "$img->move($upload);", False),
             ("ci4", "escape-output", "<?= htmlspecialchars($title) ?>", True),
+            ("ci4", "session-redis", "CodeIgniter\\Handlers\\RedisHandler", False),
+            ("ci4", "session-redis", "`RedisHandler::class`", True),
             ("laravel", "chunk", "Flight::table('f')->chunk(200, $f);", False),
         ]
         for framework, name, answer, expected in cases:
@@ -39,8 +41,8 @@ class QuestionTest(unittest.TestCase):
             self.assertEqual(is_correct(framework, question, answer), expected, name)
 
     def test_ids_are_unique(self):
-        for framework in FRAMEWORKS:
-            ids = [question["id"] for question in load(framework)]
+        for name in SETS:
+            ids = [question["id"] for question in load(name)]
             self.assertEqual(len(ids), len(set(ids)))
 
     def test_evidence_is_in_the_documentation(self):

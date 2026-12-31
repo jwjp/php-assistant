@@ -5,43 +5,26 @@
 
 import argparse
 import json
-import urllib.request
+import time
 from pathlib import Path
 
-from eval.grading import FRAMEWORKS, is_correct, is_foreign, load
+from assistant import answer as ask, find
+from eval.grading import SETS, framework_of, is_correct, is_foreign, load
+from search import Index
 
-URL = "http://127.0.0.1:11434/api/chat"
 ANSWERS = Path(__file__).parent / "answers"
-SYSTEM = (
-    "You are an expert in {name}. Answer only for {name}, never for another "
-    "framework or version. Reply in Korean with only the final answer: the name, "
-    "the command or the shortest code that does it. No explanations or alternatives."
-)
 
-
-def ask(model: str, framework: str, question: str) -> dict:
-    body = {
-        "model": model,
-        "stream": False,
-        "think": False,
-        "options": {"temperature": 0, "seed": 1, "num_ctx": 4096, "num_predict": 400},
-        "messages": [
-            {"role": "system", "content": SYSTEM.format(name=FRAMEWORKS[framework])},
-            {"role": "user", "content": question},
-        ],
-    }
-    request = urllib.request.Request(
-        URL, json.dumps(body).encode(), {"Content-Type": "application/json"}
-    )
-    with urllib.request.urlopen(request, timeout=600) as response:
-        return json.load(response)
-
-
-def run(model: str, framework: str, limit: int | None) -> str:
+def run(model: str, questions: str, limit: int | None, top: int) -> str:
+    framework = framework_of(questions)
+    index = Index(framework) if top else None
     rows = []
     tokens = generating = waiting = 0
-    for question in load(framework)[:limit]:
-        reply = ask(model, framework, question["question"])
+    ask(model, framework, "hi", [])  # load the model before timing
+    for question in load(questions)[:limit]:
+        start = time.perf_counter()
+        docs = find(index, model, framework, question["question"], top) if index else []
+        reply = ask(model, framework, question["question"], docs)
+        waiting += time.perf_counter() - start
         answer = reply["message"]["content"]
         rows.append(
             {
@@ -50,23 +33,24 @@ def run(model: str, framework: str, limit: int | None) -> str:
                 "foreign": is_foreign(framework, answer),
                 "cut_off": reply.get("done_reason") == "length",
                 "answer": answer,
+                "docs": [f"{d['source']} | {d['heading']}" for d in docs],
             }
         )
         tokens += reply["eval_count"]
         generating += reply["eval_duration"] / 1e9
-        waiting += (reply["total_duration"] - reply.get("load_duration", 0)) / 1e9
         print("O" if rows[-1]["correct"] else "x", end="", flush=True)
     print()
 
     ANSWERS.mkdir(exist_ok=True)
-    path = ANSWERS / f"{model.replace(':', '_').replace('/', '_')}-{framework}.json"
+    label = f"{model}+docs{top}" if top else model
+    path = ANSWERS / f"{label.replace(':', '_').replace('/', '_')}-{questions}.json"
     path.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
 
     correct = sum(r["correct"] for r in rows)
     foreign = sum(r["foreign"] for r in rows)
     cut_off = sum(r["cut_off"] for r in rows)
     return (
-        f"| {model} | {framework} | {correct}/{len(rows)} | {foreign} | {cut_off} "
+        f"| {label} | {questions} | {correct}/{len(rows)} | {foreign} | {cut_off} "
         f"| {tokens / generating:.1f} | {waiting / len(rows):.1f} |"
     )
 
@@ -74,8 +58,9 @@ def run(model: str, framework: str, limit: int | None) -> str:
 def regrade() -> None:
     """Grade the saved answers again after a change to the rules."""
     for path in sorted(ANSWERS.glob("*.json")):
-        framework = path.stem.rsplit("-", 1)[1]
-        questions = {q["id"]: q for q in load(framework)}
+        name = path.stem.rsplit("-", 1)[1]
+        framework = framework_of(name)
+        questions = {q["id"]: q for q in load(name)}
         rows = json.loads(path.read_text(encoding="utf-8"))
         for row in rows:
             correct = is_correct(framework, questions[row["id"]], row["answer"])
@@ -90,17 +75,20 @@ def regrade() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("models", nargs="*", help="leave out to grade the saved answers again")
-    parser.add_argument("--framework", choices=FRAMEWORKS, action="append")
+    parser.add_argument("--questions", choices=SETS, action="append")
     parser.add_argument("--limit", type=int, help="only the first N questions")
+    parser.add_argument(
+        "--docs", type=int, default=0, metavar="N", help="add the N best matching chunks"
+    )
     args = parser.parse_args()
     if not args.models:
         return regrade()
     results = [
-        run(model, framework, args.limit)
+        run(model, questions, args.limit, args.docs)
         for model in args.models
-        for framework in args.framework or FRAMEWORKS
+        for questions in args.questions or SETS
     ]
-    print("| model | framework | correct | foreign | cut off | tokens/s | s/answer |")
+    print("| model | questions | correct | foreign | cut off | tokens/s | s/answer |")
     print("|---|---|---|---|---|---|---|")
     print("\n".join(results))
 
