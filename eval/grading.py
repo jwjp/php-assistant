@@ -8,7 +8,7 @@ from pathlib import Path
 
 QUESTIONS = Path(__file__).parent / "questions"
 
-SETS = ("ci4", "ci4_check", "laravel", "ci4_tasks", "laravel_tasks")
+SETS = ("ci4", "ci4_check", "laravel", "ci4_tasks", "laravel_tasks", "ci4_unclear")
 
 # Code that belongs to another framework, or to CodeIgniter 3.
 FOREIGN = {

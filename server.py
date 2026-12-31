@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import ollama
-from assistant import FRAMEWORKS, MODEL, find, prepare, sources
+from assistant import FRAMEWORKS, MODEL, find, prepare, sources, unclear
 from search import Index
 
 PAGE = Path(__file__).parent / "web" / "index.html"
@@ -55,6 +55,10 @@ def reply(model: str, ask: dict):
     history = ask["history"]
     framework, question = ask["framework"], ask["question"]
     previous = history[-2]["content"] if history else ""
+    if text := unclear(model, framework, question, follow_up=bool(history)):
+        yield {"text": text, "unclear": True}
+        yield {"done": True}
+        return
     docs = find(load_index(framework), model, framework, question, previous=previous)
     yield {"sources": sources(framework, docs)}
     body = prepare(model, framework, question, docs, ask["explain"], history, stream=True)

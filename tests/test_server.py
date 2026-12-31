@@ -69,6 +69,7 @@ class ServerTest(unittest.TestCase):
         body = {**QUESTION, "history": [{"question": "first", "answer": "one"}]}
         with (
             patch.object(server, "load_index"),
+            patch.object(server, "unclear", return_value="") as unclear,
             patch.object(server, "find", return_value=docs) as find,
             patch.object(ollama, "stream", return_value=iter(parts)) as stream,
         ):
@@ -80,10 +81,22 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(lines[1:], [{"text": "가"}, {"text": "나"}, {"done": True}])
         self.assertEqual(find.call_args.kwargs["previous"], "first")
         roles = [m["role"] for m in stream.call_args.args[1]["messages"]]
+        self.assertTrue(unclear.call_args.kwargs["follow_up"])
         self.assertEqual(roles, ["system", "user", "assistant", "user"])
 
+    def test_unclear_message_is_asked_back(self):
+        with patch.object(server, "find") as find, patch.object(ollama, "post") as post:
+            _, text = self.call(body={**QUESTION, "question": "전체 코드와 설명"})
+            post.assert_not_called()
+            post.return_value = {"message": {"content": "OTHER"}}
+            _, english = self.call(body={**QUESTION, "question": "good morning"})
+        find.assert_not_called()
+        self.assertIn("궁금한지", text)
+        self.assertIn("What would you like", english)
+        self.assertTrue(json.loads(text.splitlines()[0])["unclear"])
+
     def test_model_error_reaches_the_user(self):
-        with patch.object(server, "load_index", side_effect=ollama.OllamaError("off")):
+        with patch.object(server, "unclear", side_effect=ollama.OllamaError("off")):
             _, text = self.call(body=QUESTION)
         self.assertEqual(json.loads(text), {"error": "off"})
 

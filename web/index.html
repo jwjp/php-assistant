@@ -152,8 +152,19 @@ function code(text) {
   return box;
 }
 
+// Short answers are often code without a code block. Asking the model for one
+// made it answer plain facts with code, so it is recognised here instead.
+function bareCode(answer) {
+  const text = answer.trim().replace(/^`([^`]+)`$/, "$1");
+  const bare = text.replace(/'[^'\n]*'|"[^"\n]*"|\/\/.*|\/\*[^]*?\*\//g, "");
+  if (/[`ㄱ-ㅎ가-힣]/.test(bare)) return "";
+  return /^(\$|<\?|<[a-z]|\{[{!]|@[a-z]|#\[|'[^']*'\s*=>|(php|composer|npm|echo|return|throw|use|if|public|protected|private|function|class|namespace) \S|[A-Z_]+ ?= ?\S|[\w\\]+(::|\())/.test(text) && !/[a-z] [a-z]+ [a-z]+ [a-z]+\.?$/.test(bare) ? text : "";
+}
+
 // Only text nodes are created, so the answer cannot add markup to the page.
 function render(target, answer) {
+  const bare = bareCode(answer);
+  if (bare) return target.replaceChildren(code(bare));
   const nodes = [];
   answer.split(/^\s*```[^\n]*\n?/m).forEach((part, i) => {
     if (i % 2) return nodes.push(code(part.replace(/\s+$/, "")));
@@ -186,7 +197,7 @@ async function ask(question) {
   status.setAttribute("role", "status");
   $("chat").append(element("div", question, "question"), answer, status);
   status.scrollIntoView({ block: "end" });
-  let text = "", sources = null, error = "", done = false;
+  let text = "", sources = null, error = "", done = false, unclear = false;
   try {
     const response = await fetch("/ask", {
       method: "POST",
@@ -199,6 +210,7 @@ async function ask(question) {
       if (part.sources) sources = part.sources;
       if (part.error) error = part.error;
       if (part.done) done = true;
+      if (part.unclear) unclear = true;
       if (part.text) {
         const atEnd = innerHeight + scrollY >= document.body.scrollHeight - 80;
         status.hidden = true;
@@ -215,7 +227,7 @@ async function ask(question) {
   if (running !== run) return; // A new chat was started.
   status.remove();
   if (error) $("chat").append(element("p", error, "error"));
-  else history.push({ question, answer: text });
+  else if (!unclear) history.push({ question, answer: text });
   if (sources && text) {
     const list = element("p", TEXT[language].sources, "sources");
     for (const source of sources) {

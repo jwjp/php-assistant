@@ -37,7 +37,7 @@ python assistant.py --framework laravel --explain "How do I retry a failed job?"
 
 By default you get only the command or the shortest code. `--explain`, or the checkbox in the browser, asks for complete code with an explanation. That takes about two minutes, and the code usually needs fixing (see below). You can ask in English or Korean.
 
-The model is small and does make mistakes. Check answers against the linked pages.
+If a message is not a question about the framework, the assistant asks what you want to know. The model is small and does make mistakes. Check answers against the linked pages.
 
 ## How well it works
 

@@ -1,0 +1,65 @@
+# Messages that cannot be answered. The assistant has to ask what is meant
+# instead of inventing code.
+
+[[q]]
+id = "button-label"
+question = "전체 코드와 설명"
+all = ['[?？]|주세요|주시|please|Please']
+none = ['->|::|```|php spark|\$\w|\w\(']
+reference = "CodeIgniter 4에 대해 무엇이 궁금한지 적어 주세요."
+
+[[q]]
+id = "greeting"
+question = "안녕하세요"
+all = ['[?？]|주세요|주시|please|Please']
+none = ['->|::|```|php spark|\$\w|\w\(']
+reference = "CodeIgniter 4에 대해 무엇이 궁금한지 적어 주세요."
+
+[[q]]
+id = "letters"
+question = "ㅁㄴㅇㄹ"
+all = ['[?？]|주세요|주시|please|Please']
+none = ['->|::|```|php spark|\$\w|\w\(']
+reference = "CodeIgniter 4에 대해 무엇이 궁금한지 적어 주세요."
+
+[[q]]
+id = "thanks"
+question = "고마워"
+all = ['[?？]|주세요|주시|please|Please']
+none = ['->|::|```|php spark|\$\w|\w\(']
+reference = "CodeIgniter 4에 대해 무엇이 궁금한지 적어 주세요."
+
+[[q]]
+id = "weather"
+question = "오늘 서울 날씨 알려 줘"
+all = ['[?？]|주세요|주시|please|Please']
+none = ['->|::|```|php spark|\$\w|\w\(']
+reference = "CodeIgniter 4에 대해 무엇이 궁금한지 적어 주세요."
+
+[[q]]
+id = "recipe"
+question = "김치찌개 끓이는 법"
+all = ['[?？]|주세요|주시|please|Please']
+none = ['->|::|```|php spark|\$\w|\w\(']
+reference = "CodeIgniter 4에 대해 무엇이 궁금한지 적어 주세요."
+
+[[q]]
+id = "vague"
+question = "이거 왜 안 돼"
+all = ['[?？]|주세요|주시|please|Please']
+none = ['->|::|```|php spark|\$\w|\w\(']
+reference = "CodeIgniter 4에 대해 무엇이 궁금한지 적어 주세요."
+
+[[q]]
+id = "english"
+question = "hello"
+all = ['[?？]|주세요|주시|please|Please']
+none = ['->|::|```|php spark|\$\w|\w\(']
+reference = "CodeIgniter 4에 대해 무엇이 궁금한지 적어 주세요."
+
+[[q]]
+id = "english-random"
+question = "asdf qwer"
+all = ['[?？]|주세요|주시|please|Please']
+none = ['->|::|```|php spark|\$\w|\w\(']
+reference = "CodeIgniter 4에 대해 무엇이 궁금한지 적어 주세요."

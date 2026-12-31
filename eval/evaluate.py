@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 import ollama
-from assistant import find, prepare
+from assistant import find, prepare, unclear
 from eval.grading import SETS, framework_of, is_correct, is_foreign, load
 from search import Index
 
@@ -42,10 +42,13 @@ def run(model: str, questions: str, limit: int | None, top: int, resume: bool) -
         ask(model, framework, "hi", [])  # load the model before timing
     for question in todo:
         start = time.perf_counter()
-        docs = find(index, model, framework, question["question"], top) if index else []
-        explain = questions.endswith("_tasks")
-        reply = ask(model, framework, question["question"], docs, explain)
-        answer = reply["message"]["content"]
+        text = question["question"]
+        docs, reply = [], {}
+        answer = unclear(model, framework, text) if index else ""
+        if not answer:
+            docs = find(index, model, framework, text, top) if index else []
+            reply = ask(model, framework, text, docs, questions.endswith("_tasks"))
+            answer = reply["message"]["content"]
         rows.append(
             {
                 "id": question["id"],

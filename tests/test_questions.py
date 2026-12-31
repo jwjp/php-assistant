@@ -59,6 +59,8 @@ class QuestionTest(unittest.TestCase):
         if not (ROOT / "data" / "laravel").exists():
             self.skipTest("run fetch_docs.py first")
         for framework, question in self.each():
+            if "evidence" not in question:
+                continue
             page = ROOT / "data" / framework / question["source"]
             self.assertIn(question["evidence"], page.read_text(encoding="utf-8"), question["id"])
 
