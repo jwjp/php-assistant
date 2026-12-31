@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>php-assistant</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#fbfbfa, #17181a);
+  --panel: light-dark(#fff, #1f2023);
+  --text: light-dark(#1d1e20, #e8e8e6);
+  --soft: light-dark(#63666b, #a2a5aa);
+  --line: light-dark(#dcdcd8, #36383c);
+  --code: light-dark(#f2f2ef, #121315);
+  --accent: light-dark(#3f51a3, #a9b6f5);
+  --on-accent: light-dark(#fff, #17181a);
+  --error: light-dark(#a32b2b, #f0a0a0);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100dvh; display: flex; flex-direction: column;
+  background: var(--page); color: var(--text);
+  font: 16px/1.65 system-ui, "Malgun Gothic", sans-serif;
+}
+header, main, form { width: 100%; max-width: 780px; margin: 0 auto; padding: 0 20px; }
+header { display: flex; align-items: center; gap: 12px; padding-block: 16px; }
+h1 { font-size: 17px; margin: 0 auto 0 0; }
+button, select, textarea { font: inherit; color: inherit; }
+button, select {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  padding: 5px 12px; cursor: pointer;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main { flex: 1; padding-block: 8px 24px; }
+#empty { color: var(--soft); padding-top: 12vh; }
+#empty button { display: block; margin-top: 10px; text-align: left; color: var(--text); }
+.question {
+  margin: 28px 0 12px; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.answer { overflow-wrap: anywhere; }
+.answer p { margin: 0 0 12px; white-space: pre-wrap; }
+.answer h3 { font-size: 16px; margin: 18px 0 6px; }
+.answer code { font: 14px/1.6 ui-monospace, Consolas, monospace; background: var(--code); border-radius: 4px; padding: 1px 5px; }
+.block { position: relative; margin: 0 0 14px; }
+.block pre { margin: 0; padding: 14px 16px; overflow-x: auto; background: var(--code); border: 1px solid var(--line); border-radius: 8px; }
+.block pre code { background: none; padding: 0; }
+.block button { position: absolute; top: 8px; right: 8px; font-size: 13px; padding: 2px 9px; }
+.sources { color: var(--soft); font-size: 14px; }
+.sources a { color: var(--accent); margin-right: 14px; display: inline-block; }
+.status { color: var(--soft); }
+.error { color: var(--error); }
+form { position: sticky; bottom: 0; background: var(--page); padding-block: 12px 18px; }
+textarea {
+  display: block; width: 100%; resize: none; padding: 12px 14px; max-height: 40vh;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+}
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 10px; }
+.controls label { display: flex; align-items: center; gap: 6px; }
+#send { margin-left: auto; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>php-assistant</h1>
+  <button type="button" id="clear" data-text="clear"></button>
+  <button type="button" id="language"></button>
+</header>
+<main id="chat">
+  <div id="empty"><span data-text="intro"></span><div id="examples"></div></div>
+</main>
+<form id="form">
+  <textarea id="question" rows="2" maxlength="2000" required></textarea>
+  <div class="controls">
+    <select id="framework">
+      <option value="ci4">CodeIgniter 4</option>
+      <option value="laravel">Laravel</option>
+    </select>
+    <label><input type="checkbox" id="explain"> <span data-text="explain"></span></label>
+    <button id="send"></button>
+  </div>
+</form>
+<script>
+const TEXT = {
+  en: {
+    intro: "Ask about CodeIgniter 4 or Laravel. Answers come from a small model on this computer, so check them against the linked documentation.",
+    clear: "New chat", explain: "Full code and explanation", send: "Ask", stop: "Stop",
+    question: "Question", framework: "Framework", language: "한국어",
+    searching: "Searching the documentation…", sources: "Sources: ",
+    copy: "Copy", copied: "Copied", stopped: "Stopped.", failed: "The server did not respond. Check that server.py is running.",
+    examples: { ci4: ["How do I group routes under admin?", "How do I restore soft-deleted rows?"], laravel: ["How do I validate a form request?", "How do I run a queue worker?"] },
+  },
+  ko: {
+    intro: "CodeIgniter 4와 Laravel에 대해 물어보세요. 이 컴퓨터에서 도는 작은 모델이 답하므로, 함께 표시되는 문서에서 확인하세요.",
+    clear: "새 대화", explain: "전체 코드와 설명", send: "질문하기", stop: "중지",
+    question: "질문", framework: "프레임워크", language: "English",
+    searching: "문서를 찾는 중…", sources: "출처: ",
+    copy: "복사", copied: "복사됨", stopped: "중지했습니다.", failed: "서버가 응답하지 않습니다. server.py가 실행 중인지 확인하세요.",
+    examples: { ci4: ["admin으로 라우트를 묶는 방법은?", "소프트 삭제된 행까지 조회하려면?"], laravel: ["폼 요청을 검증하는 방법은?", "큐 워커는 어떻게 실행해?"] },
+  },
+};
+const $ = (id) => document.getElementById(id);
+let language = localStorage.language || (navigator.language.startsWith("ko") ? "ko" : "en");
+let history = [];
+let running = null;
+
+function element(tag, text = "", name = "") {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (name) node.className = name;
+  return node;
+}
+
+function translate() {
+  const text = TEXT[language];
+  document.documentElement.lang = language;
+  for (const node of document.querySelectorAll("[data-text]")) node.textContent = text[node.dataset.text];
+  $("language").textContent = text.language;
+  $("send").textContent = running ? text.stop : text.send;
+  $("question").placeholder = text.question;
+  $("question").setAttribute("aria-label", text.question);
+  $("framework").setAttribute("aria-label", text.framework);
+  $("examples").replaceChildren(...text.examples[$("framework").value].map((example) => {
+    const button = element("button", example);
+    button.type = "button";
+    button.onclick = () => ask(example);
+    return button;
+  }));
+}
+
+function inline(parent, text) {
+  for (const part of text.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*)/)) {
+    if (/^`.+`$/.test(part)) parent.append(element("code", part.slice(1, -1)));
+    else if (/^\*\*.+\*\*$/.test(part)) parent.append(inline(element("strong"), part.slice(2, -2)));
+    else parent.append(part);
+  }
+  return parent;
+}
+
+function code(text) {
+  const box = element("div", "", "block");
+  const pre = element("pre");
+  pre.append(element("code", text));
+  const copy = element("button", TEXT[language].copy);
+  copy.type = "button";
+  copy.onclick = async () => {
+    await navigator.clipboard.writeText(text);
+    copy.textContent = TEXT[language].copied;
+  };
+  box.append(pre, copy);
+  return box;
+}
+
+// Only text nodes are created, so the answer cannot add markup to the page.
+function render(target, answer) {
+  const nodes = [];
+  answer.split(/^\s*```[^\n]*\n?/m).forEach((part, i) => {
+    if (i % 2) return nodes.push(code(part.replace(/\s+$/, "")));
+    for (const paragraph of part.split(/\n{2,}|\n(?=#)|(?<=^#.*)\n/m)) {
+      if (!paragraph.trim()) continue;
+      const heading = paragraph.match(/^#{1,6} (.*)/);
+      nodes.push(heading ? inline(element("h3"), heading[1]) : inline(element("p"), paragraph.trim()));
+    }
+  });
+  target.replaceChildren(...nodes);
+}
+
+async function* lines(response) {
+  let rest = "";
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  for (let part; !(part = await reader.read()).done; ) {
+    const found = (rest + part.value).split("\n");
+    rest = found.pop();
+    for (const line of found) yield JSON.parse(line);
+  }
+}
+
+async function ask(question) {
+  if (running) return;
+  const run = running = new AbortController();
+  translate();
+  $("empty").hidden = true;
+  const answer = element("div", "", "answer");
+  const status = element("p", TEXT[language].searching, "status");
+  status.setAttribute("role", "status");
+  $("chat").append(element("div", question, "question"), answer, status);
+  status.scrollIntoView({ block: "end" });
+  let text = "", sources = null, error = "", done = false;
+  try {
+    const response = await fetch("/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question, framework: $("framework").value, explain: $("explain").checked, history: history.slice(-2) }),
+      signal: run.signal,
+    });
+    if (!response.ok) throw new Error((await response.json()).error);
+    for await (const part of lines(response)) {
+      if (part.sources) sources = part.sources;
+      if (part.error) error = part.error;
+      if (part.done) done = true;
+      if (part.text) {
+        const atEnd = innerHeight + scrollY >= document.body.scrollHeight - 80;
+        status.hidden = true;
+        text += part.text;
+        render(answer, text);
+        if (atEnd) scrollTo(0, document.body.scrollHeight);
+      }
+    }
+    if (!done && !error) error = TEXT[language].failed;
+  } catch (problem) {
+    error = problem.name === "AbortError" ? TEXT[language].stopped
+      : problem instanceof TypeError ? TEXT[language].failed : problem.message;
+  }
+  if (running !== run) return; // A new chat was started.
+  status.remove();
+  if (error) $("chat").append(element("p", error, "error"));
+  else history.push({ question, answer: text });
+  if (sources && text) {
+    const list = element("p", TEXT[language].sources, "sources");
+    for (const source of sources) {
+      const link = element("a", source.title);
+      link.href = source.url;
+      link.target = "_blank";
+      link.rel = "noreferrer";
+      list.append(link);
+    }
+    $("chat").append(list);
+  }
+  running = null;
+  translate();
+  scrollTo(0, document.body.scrollHeight);
+}
+
+function clear() {
+  running?.abort();
+  running = null;
+  history = [];
+  $("chat").replaceChildren($("empty"));
+  $("empty").hidden = false;
+  translate();
+}
+
+$("form").onsubmit = (event) => {
+  event.preventDefault();
+  if (running) return running.abort();
+  const question = $("question").value.trim();
+  if (!question) return;
+  $("question").value = "";
+  ask(question);
+};
+$("question").onkeydown = (event) => {
+  // Enter also confirms a Korean character that is still being typed.
+  if (event.key !== "Enter" || event.shiftKey || event.isComposing || event.keyCode === 229) return;
+  event.preventDefault();
+  if (!running) $("form").requestSubmit();
+};
+$("clear").onclick = clear;
+// Earlier answers belong to the other framework.
+$("framework").onchange = clear;
+$("language").onclick = () => {
+  localStorage.language = language = language === "ko" ? "en" : "ko";
+  translate();
+};
+translate();
+</script>
+</body>
+</html>

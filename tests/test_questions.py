@@ -1,5 +1,6 @@
 """Check the questions themselves: python -m unittest discover tests"""
 
+import shutil
 import sys
 import unittest
 from pathlib import Path
@@ -7,14 +8,15 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 
-from eval.grading import SETS, framework_of, is_correct, is_foreign, load  # noqa: E402
+from eval.grading import SETS, framework_of, is_correct, is_foreign, load, syntax_error  # noqa: E402
 
 
 class QuestionTest(unittest.TestCase):
     def each(self):
         for name in SETS:
             for question in load(name):
-                yield framework_of(name), question
+                if "reference" in question:
+                    yield framework_of(name), question
 
     def test_reference_is_correct_and_empty_answer_is_not(self):
         for framework, question in self.each():
@@ -39,6 +41,14 @@ class QuestionTest(unittest.TestCase):
         for framework, name, answer, expected in cases:
             question = next(q for q in load(framework) if q["id"] == name)
             self.assertEqual(is_correct(framework, question, answer), expected, name)
+
+    @unittest.skipUnless(shutil.which("php"), "needs PHP")
+    def test_syntax_error(self):
+        self.assertEqual(syntax_error("```php\n$a = 1;\n```"), "")
+        self.assertEqual(syntax_error("```php\n<?= $a ?>\n```"), "")
+        method = "```php\n// Model\nprotected $a = 1;\n```"
+        self.assertEqual(syntax_error(method), "")
+        self.assertIn("syntax error", syntax_error("ok\n```php\n$a = ;\n```"))
 
     def test_ids_are_unique(self):
         for name in SETS:

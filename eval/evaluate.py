@@ -8,11 +8,16 @@ import json
 import time
 from pathlib import Path
 
-from assistant import answer as ask, find
+import ollama
+from assistant import find, prepare
 from eval.grading import SETS, framework_of, is_correct, is_foreign, load
 from search import Index
 
 ANSWERS = Path(__file__).parent / "answers"
+
+def ask(model: str, framework: str, question: str, docs: list[dict], explain=False) -> dict:
+    return ollama.post("chat", prepare(model, framework, question, docs, explain))
+
 
 def run(model: str, questions: str, limit: int | None, top: int) -> str:
     framework = framework_of(questions)
@@ -23,7 +28,7 @@ def run(model: str, questions: str, limit: int | None, top: int) -> str:
     for question in load(questions)[:limit]:
         start = time.perf_counter()
         docs = find(index, model, framework, question["question"], top) if index else []
-        reply = ask(model, framework, question["question"], docs)
+        reply = ask(model, framework, question["question"], docs, questions.endswith("_tasks"))
         waiting += time.perf_counter() - start
         answer = reply["message"]["content"]
         rows.append(

@@ -22,10 +22,16 @@ VECTOR_SIZE = 1024
 EMBED_CHARS = 600
 MIN_CHARS, MAX_CHARS = 600, 1500
 # Old versions and release notes contradict the current documentation.
-SKIP = re.compile(r"^(changelogs/|installation/upgrad|license|.*(^|/)index\.md$)")
+SKIP = re.compile(
+    r"^(changelogs/|installation/upgrad|license|.*(^|/)index\.md$"
+    r"|releases\.md|upgrade\.md|documentation\.md|contributions\.md|readme\.md)",
+    re.I,
+)
 
 
 def clean(text: str) -> str:
+    # Anchors and tables of contents.
+    text = re.sub(r"^<a name=.*</a>\n|^ *- \[.*\]\(#.*\)\n", "", text, flags=re.M)
     text = re.sub(r"(?<!!)\[([^\]\n]+)\]\([^)\s]+\)", r"\1", text)
     return re.sub(r"^(\s*)<\?php\n\n?", r"\1", text, flags=re.M)
 
@@ -130,6 +136,8 @@ def build(name: str) -> None:
 class Index:
     def __init__(self, name: str):
         index, vectors = paths(name)
+        if not index.exists():
+            raise FileNotFoundError(f"No search index. Run: python search.py {name}")
         self.chunks = json.loads(index.read_text(encoding="utf-8"))
         flat = array("f", vectors.read_bytes())
         self.vectors = [

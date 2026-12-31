@@ -81,3 +81,326 @@ all = ['php\s+artisan\s+migrate:rollback\b']
 reference = "php artisan migrate:rollback"
 source = "migrations.md"
 evidence = "php artisan migrate:rollback"
+
+[[q]]
+id = "php-version"
+question = "Laravel 13을 설치하려면 PHP 버전이 최소 몇이어야 해?"
+all = ['\b8\.3\b']
+none = ['\b8\.[0-2]\b']
+reference = "PHP 8.3 이상"
+source = "deployment.md"
+evidence = "Laravel 13 requires PHP 8.3 or higher"
+
+[[q]]
+id = "route-prefix"
+question = "Laravel에서 여러 라우트를 admin 접두사로 묶는 코드를 써 줘."
+all = ['Route::(\w+\([^)]*\)->)*prefix\(\s*["\x27]/?admin["\x27]\s*\)', '->group\(']
+reference = "Route::prefix('admin')->group(function () { });"
+source = "routing.md"
+evidence = "Route::prefix('admin')->group(function () {"
+
+[[q]]
+id = "route-resource"
+question = "Laravel에서 photos 리소스 라우트를 PhotoController에 한 번에 등록하는 코드를 써 줘."
+all = ['Route::(resource|apiResource)\(\s*["\x27]photos["\x27]\s*,\s*\\?([\w\\]+\\)?PhotoController::class']
+reference = "Route::resource('photos', PhotoController::class);"
+source = "controllers.md"
+evidence = "Route::resource('photos', PhotoController::class);"
+
+[[q]]
+id = "make-resource"
+question = "Laravel에서 PhotoController를 리소스 컨트롤러로 만드는 명령어는?"
+all = ['php artisan make:controller PhotoController\s+.*(--resource|-r\b)']
+reference = "php artisan make:controller PhotoController --resource"
+source = "controllers.md"
+evidence = "php artisan make:controller PhotoController --resource"
+
+[[q]]
+id = "route-number"
+question = "Laravel에서 라우트 매개변수 id를 숫자로만 제한하는 메서드 호출을 써 줘."
+all = ['->whereNumber\(\s*["\x27]id["\x27]|->where\(\s*(\[\s*)?["\x27]id["\x27]\s*(,|=>)\s*["\x27]\[0-9\]\+']
+reference = "->whereNumber('id')"
+source = "routing.md"
+evidence = "->whereNumber('id')"
+
+[[q]]
+id = "make-middleware"
+question = "Laravel에서 새 미들웨어를 만드는 artisan 명령어는?"
+all = ['php artisan make:middleware\b']
+reference = "php artisan make:middleware EnsureTokenIsValid"
+source = "middleware.md"
+evidence = "php artisan make:middleware"
+
+[[q]]
+id = "make-request"
+question = "Laravel에서 폼 요청 검증 클래스를 만드는 artisan 명령어는?"
+all = ['php artisan make:request\b']
+reference = "php artisan make:request StorePostRequest"
+source = "validation.md"
+evidence = "php artisan make:request"
+
+[[q]]
+id = "validated"
+question = "Laravel 폼 요청 객체 $request에서 검증을 통과한 데이터만 가져오는 코드를 써 줘."
+all = ['\$request->(validated|safe)\(']
+reference = "$validated = $request->validated();"
+source = "validation.md"
+evidence = "$validated = $request->validated();"
+
+[[q]]
+id = "unique-ignore"
+question = "Laravel 검증에서 users 테이블의 중복을 검사하되 현재 $user는 제외하는 규칙을 써 줘."
+all = ['(Rule::unique\([^)]*\)|->unique\([^)]*\))->ignore\(\s*\$user|["\x27]unique:users,\w+,["\x27]?\s*\.\s*\$user->id']
+reference = "Rule::unique('users')->ignore($user->id)"
+source = "validation.md"
+evidence = "Rule::unique('users')->ignore($user->id)"
+
+[[q]]
+id = "first-or-create"
+question = "Laravel Eloquent에서 조건에 맞는 행이 있으면 가져오고, 없으면 만들어 저장하는 메서드는?"
+all = ['firstOrCreate']
+reference = "Flight::firstOrCreate(['name' => 'London to Paris'])"
+source = "eloquent.md"
+evidence = "Flight::firstOrCreate(["
+
+[[q]]
+id = "find-or-fail"
+question = "Laravel Eloquent에서 id로 찾고, 없으면 예외를 던지는 메서드는?"
+all = ['findOrFail']
+reference = "Flight::findOrFail(1)"
+source = "eloquent.md"
+evidence = "findOrFail"
+
+[[q]]
+id = "soft-delete-trait"
+question = "Laravel 모델에서 소프트 삭제를 쓰려면 어떤 트레이트를 추가해야 해?"
+all = ['\bSoftDeletes\b']
+reference = "use SoftDeletes;"
+source = "eloquent.md"
+evidence = "use SoftDeletes;"
+
+[[q]]
+id = "restore"
+question = "Laravel에서 소프트 삭제된 $flight 모델을 되살리는 코드를 써 줘."
+all = ['\$flight->restore\(\)']
+reference = "$flight->restore();"
+source = "eloquent.md"
+evidence = "$flight->restore();"
+
+[[q]]
+id = "belongs-to"
+question = "Laravel 모델에서 User에 속하는 관계를 정의하는 코드를 써 줘."
+all = ['\$this->belongsTo\(\s*\\?([\w\\]+\\)?User::class']
+reference = "return $this->belongsTo(User::class);"
+source = "eloquent-relationships.md"
+evidence = "return $this->belongsTo(User::class);"
+
+[[q]]
+id = "has-many"
+question = "Laravel 모델에서 여러 개의 Comment를 가지는 관계를 정의하는 코드를 써 줘."
+all = ['\$this->hasMany\(\s*\\?([\w\\]+\\)?Comment::class']
+reference = "return $this->hasMany(Comment::class);"
+source = "eloquent-relationships.md"
+evidence = "return $this->hasMany(Comment::class);"
+
+[[q]]
+id = "belongs-to-many"
+question = "Laravel에서 User와 Role의 다대다 관계를 User 모델에 정의하는 코드를 써 줘."
+all = ['\$this->belongsToMany\(\s*\\?([\w\\]+\\)?Role::class']
+reference = "return $this->belongsToMany(Role::class);"
+source = "eloquent-relationships.md"
+evidence = "return $this->belongsToMany(Role::class);"
+
+[[q]]
+id = "fillable"
+question = "Laravel 모델에서 name 컬럼의 대량 할당을 허용하는 코드를 써 줘."
+all = ['(#\[\\?([\w\\]+\\)?Fillable\(|\$fillable\s*=\s*)\s*\[?\s*["\x27]name["\x27]']
+reference = "#[Fillable(['name'])]"
+source = "eloquent.md"
+evidence = "#[Fillable(['name'])]"
+
+[[q]]
+id = "auth-attempt"
+question = "Laravel에서 $credentials로 로그인을 시도하는 코드를 써 줘."
+all = ['(Auth::|auth\(\)->)attempt\(\s*\$credentials']
+reference = "Auth::attempt($credentials)"
+source = "authentication.md"
+evidence = "Auth::attempt($credentials)"
+
+[[q]]
+id = "hash"
+question = "Laravel에서 비밀번호를 해시하는 코드를 써 줘."
+all = ['Hash::make\(|\bbcrypt\(']
+reference = "Hash::make('password')"
+source = "hashing.md"
+evidence = "Hash::make("
+
+[[q]]
+id = "abort"
+question = "Laravel에서 404 오류 페이지를 보여 주는 함수 호출을 써 줘."
+all = ['\babort\(\s*404']
+reference = "abort(404);"
+source = "errors.md"
+evidence = "abort(404);"
+
+[[q]]
+id = "queue-work"
+question = "Laravel에서 큐 작업자를 실행하는 명령어는?"
+all = ['php artisan queue:(work|listen)\b']
+reference = "php artisan queue:work"
+source = "queues.md"
+evidence = "php artisan queue:work"
+
+[[q]]
+id = "dispatch"
+question = "Laravel에서 ProcessPodcast 작업을 $podcast와 함께 큐에 넣는 코드를 써 줘."
+all = ['ProcessPodcast::dispatch\(\s*\$podcast|\bdispatch\(\s*new ProcessPodcast\(\s*\$podcast']
+reference = "ProcessPodcast::dispatch($podcast);"
+source = "queues.md"
+evidence = "ProcessPodcast::dispatch($podcast);"
+
+[[q]]
+id = "storage-put"
+question = "Laravel에서 $content를 avatars/1 파일로 저장하는 코드를 써 줘."
+all = ['Storage::(disk\([^)]*\)->)?put\(\s*["\x27]/?avatars/1["\x27]\s*,\s*\$content']
+reference = "Storage::put('avatars/1', $content);"
+source = "filesystem.md"
+evidence = "Storage::put('avatars/1', $content);"
+
+[[q]]
+id = "upload"
+question = "Laravel에서 업로드된 avatar 파일을 avatars 폴더에 저장하는 코드를 써 줘."
+all = ['->file\(\s*["\x27]avatar["\x27]\s*\)->store(As|Publicly)?\(\s*["\x27]/?avatars|Storage::put(File)?\(\s*["\x27]avatars["\x27]']
+reference = "$path = $request->file('avatar')->store('avatars');"
+source = "filesystem.md"
+evidence = "$request->file('avatar')->store('avatars');"
+
+[[q]]
+id = "storage-link"
+question = "Laravel에서 public 디스크의 파일을 웹에서 볼 수 있게 심볼릭 링크를 만드는 명령어는?"
+all = ['php artisan storage:link']
+reference = "php artisan storage:link"
+source = "filesystem.md"
+evidence = "php artisan storage:link"
+
+[[q]]
+id = "schema-create"
+question = "Laravel 마이그레이션에서 id와 name 컬럼이 있는 flights 테이블을 만드는 코드를 써 줘."
+all = ['Schema::create\(\s*["\x27]flights["\x27]', '\$table->id\(', '\$table->string\(\s*["\x27]name["\x27]']
+reference = "Schema::create('flights', function (Blueprint $table) { $table->id(); $table->string('name'); });"
+source = "migrations.md"
+evidence = "Schema::create('flights', function (Blueprint $table) {"
+
+[[q]]
+id = "nullable"
+question = "Laravel 마이그레이션에서 email 문자열 컬럼에 NULL을 허용하는 코드를 써 줘."
+all = ['->string\(\s*["\x27]email["\x27][^)]*\)->nullable\(']
+reference = "$table->string('email')->nullable();"
+source = "migrations.md"
+evidence = "$table->string('email')->nullable();"
+
+[[q]]
+id = "drop-column"
+question = "Laravel 마이그레이션에서 votes 컬럼을 삭제하는 코드를 써 줘."
+all = ['\$table->dropColumn\(\s*\[?\s*["\x27]votes["\x27]']
+reference = "$table->dropColumn('votes');"
+source = "migrations.md"
+evidence = "$table->dropColumn('votes');"
+
+[[q]]
+id = "seed"
+question = "Laravel에서 시더를 실행하는 명령어는?"
+all = ['php artisan (db:seed|migrate\S* --seed)\b']
+reference = "php artisan db:seed"
+source = "seeding.md"
+evidence = "php artisan db:seed"
+
+[[q]]
+id = "blade-loop"
+question = "Laravel Blade에서 $users를 반복해서 출력할 때 쓰는 지시어 두 개를 써 줘."
+all = ['@foreach|@forelse', '@endforeach|@endforelse']
+reference = "@foreach ($users as $user) ... @endforeach"
+source = "blade.md"
+evidence = "@foreach ($users as $user)"
+
+[[q]]
+id = "blade-echo"
+question = "Laravel Blade에서 $name을 이스케이프해서 출력하는 문법은?"
+all = ['\{\{\s*\$name\s*\}\}']
+none = ['\{!!']
+reference = "{{ $name }}"
+source = "blade.md"
+evidence = "{{ $name }}"
+
+[[q]]
+id = "config-get"
+question = "Laravel에서 앱의 시간대 설정값을 읽는 코드를 써 줘."
+all = ['(config\(|Config::(get|string)\()\s*["\x27]app\.timezone["\x27]']
+reference = "config('app.timezone')"
+source = "configuration.md"
+evidence = "config('app.timezone')"
+
+[[q]]
+id = "flash"
+question = "Laravel 세션에 status라는 플래시 메시지를 저장하는 코드를 써 줘."
+all = ['(flash|->with|Session::flash)\(\s*\[?\s*["\x27]status["\x27]']
+reference = "$request->session()->flash('status', '저장했습니다.');"
+source = "session.md"
+evidence = "$request->session()->flash('status', 'Task was successful!');"
+
+[[q]]
+id = "named-url"
+question = "Laravel에서 profile이라는 이름의 라우트 URL을 만드는 코드를 써 줘."
+all = ['\broute\(\s*["\x27]profile["\x27]']
+reference = "$url = route('profile');"
+source = "routing.md"
+evidence = "$url = route('profile');"
+
+[[q]]
+id = "gate-define"
+question = "Laravel에서 update-post 게이트를 정의하는 코드를 써 줘."
+all = ['Gate::define\(\s*["\x27]update-post["\x27]']
+reference = "Gate::define('update-post', function (User $user, Post $post) { });"
+source = "authorization.md"
+evidence = "Gate::define('update-post', function (User $user, Post $post) {"
+
+[[q]]
+id = "make-policy"
+question = "Laravel에서 정책 클래스를 만드는 명령어는?"
+all = ['php artisan make:policy\b']
+reference = "php artisan make:policy PostPolicy"
+source = "authorization.md"
+evidence = "php artisan make:policy"
+
+[[q]]
+id = "cache-forget"
+question = "Laravel 캐시에서 key 항목을 지우는 코드를 써 줘."
+all = ['(Cache::|cache\(\)->)(store\([^)]*\)->)?(forget|delete)\(\s*["\x27]key["\x27]|(Cache::|cache\(\)->)put\(\s*["\x27]key["\x27]\s*,[^,]*,\s*-?0']
+reference = "Cache::forget('key');"
+source = "cache.md"
+evidence = "Cache::forget('key');"
+
+[[q]]
+id = "schedule-daily"
+question = "Laravel 스케줄러에서 model:prune 명령을 매일 실행하도록 등록하는 코드를 써 줘."
+all = ['Schedule::command\(\s*["\x27]model:prune["\x27]\s*\)[\s\S]*->daily(At)?\(']
+none = ['\$schedule->']
+reference = "Schedule::command('model:prune')->daily();"
+source = "eloquent.md"
+evidence = "Schedule::command('model:prune')->daily();"
+
+[[q]]
+id = "maintenance"
+question = "Laravel 앱을 점검 모드로 바꾸는 명령어는?"
+all = ['php artisan down\b']
+reference = "php artisan down"
+source = "configuration.md"
+evidence = "php artisan down"
+
+[[q]]
+id = "log-error"
+question = "Laravel에서 $message를 error 수준으로 로그에 남기는 코드를 써 줘."
+all = ['Log::error\(\s*\$message|logger\(\)->error\(\s*\$message|Log::log\(\s*["\x27]error["\x27]']
+reference = "Log::error($message);"
+source = "logging.md"
+evidence = "Log::error($message);"
