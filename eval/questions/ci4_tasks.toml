@@ -21,7 +21,7 @@ all = [
   'function\s+before\(',
   'function\s+after\(',
   'redirect\(\)->(to|route)\(',
-  '\$aliases|::class',
+  '\$aliases\b',
   'admin(/\*|["\x27])',
 ]
 
@@ -75,7 +75,7 @@ id = "command"
 question = "CI4에서 php spark users:clean으로 30일 넘게 접속하지 않은 사용자를 삭제하는 명령어 클래스를 만들어 줘."
 all = [
   'extends\s+\\?([\w\\]+\\)?(BaseCommand|AbstractCommand)',
-  'users:clean',
+  '\$name\s*=\s*["\x27]users:clean',
   'function\s+(run|execute)\(',
   '->delete\(',
   '30',
@@ -90,3 +90,5 @@ all = [
   'balance|amount|금액',
   'transStatus\(|transRollback\(|transException\(|->transaction\(',
 ]
+# A find() that calls itself never ends.
+none = ['function find\([^}]*\$this->find\(']

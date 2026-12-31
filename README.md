@@ -35,7 +35,7 @@ python assistant.py "How do I group routes under admin?"
 python assistant.py --framework laravel --explain "How do I retry a failed job?"
 ```
 
-By default you get only the command or the shortest code. `--explain`, or the checkbox in the browser, asks for complete code with an explanation, which takes a minute or more. You can ask in English or Korean.
+By default you get only the command or the shortest code. `--explain`, or the checkbox in the browser, asks for complete code with an explanation. That takes about two minutes, and the code usually needs fixing (see below). You can ask in English or Korean.
 
 The model is small and does make mistakes. Check answers against the linked pages.
 
@@ -50,6 +50,8 @@ Correct answers from `gemma4:e2b-it-qat` with and without the documentation, mea
 | Laravel (50) | 32 | **44** |
 
 A short answer takes 6 to 9 seconds. These are short questions whose answer is in the documentation. The search was tuned on the first set, so its score is likely optimistic; the unseen set was written afterwards.
+
+**Longer code is not reliable yet.** Of 12 tasks such as a REST controller, a login filter or a queued job, only 3 answers looked usable as written when read by hand; none were run. Typical faults are a missing setting, routes that do not match the form, or an invented method. `qwen3.5:4b` failed all three of the tasks it was given.
 
 `qwen3.5:4b` scored 43 on the first set with documentation but took 21 seconds per answer. `--model` selects another Ollama model.
 
@@ -77,7 +79,7 @@ python -m eval.evaluate gemma4:e2b-it-qat --questions laravel --docs 6
 python -m eval.evaluate                                                # grade saved answers again
 ```
 
-Questions are in `eval/questions/`, each with a reference answer and the sentence in the documentation that supports it. Grading uses regular expressions, so read `eval/answers/` before you trust a new score. Do not tune anything on `ci4_check`.
+Questions are in `eval/questions/`, each with a reference answer and the sentence in the documentation that supports it. Grading uses regular expressions, so read `eval/answers/` before you trust a new score. This matters most for the `_tasks` sets, where broken code can still match every pattern. Do not tune anything on `ci4_check`.
 
 ## License
 

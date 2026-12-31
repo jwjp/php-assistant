@@ -33,6 +33,8 @@ all = [
   '\$user->id\s*===?\s*\$post->user_id|\$post->user_id\s*===?\s*\$user->id|->is\(',
   'authorize\(|->can\(|->cannot\(|Gate::|can:|Authorize\(',
 ]
+# Only form requests have validated().
+none = ['function update\(\s*Request [\s\S]{0,400}->validated\(']
 
 [[q]]
 id = "feature-test"
