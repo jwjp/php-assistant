@@ -17,7 +17,7 @@ git clone https://github.com/jwjp/php-assistant.git
 cd php-assistant
 ollama pull gemma4:e2b-it-qat    # 답변 모델, 4.3GB
 ollama pull bge-m3               # 검색 모델, 1.2GB
-python index_file.py             # 미리 만든 검색 색인, 15MB
+python index_file.py             # 미리 만든 검색 색인, 19MB
 ```
 
 ## 사용

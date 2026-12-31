@@ -17,7 +17,7 @@ git clone https://github.com/jwjp/php-assistant.git
 cd php-assistant
 ollama pull gemma4:e2b-it-qat    # answers, 4.3 GB
 ollama pull bge-m3               # search, 1.2 GB
-python index_file.py             # prebuilt search index, 15 MB
+python index_file.py             # prebuilt search index, 19 MB
 ```
 
 ## Use
