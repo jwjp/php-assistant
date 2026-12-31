@@ -14,7 +14,7 @@ from pathlib import Path
 INDEX = Path(__file__).parent / "data" / "index"
 VERSION = "index-1"
 URL = f"https://github.com/jwjp/php-assistant/releases/download/{VERSION}/index.zip"
-SHA256 = "TODO"
+SHA256 = "ec49db752fc3352f35455af865ed21b2024fb94e6ac4871f03b3042f0f008ca8"
 FILES = ("ci4.json", "ci4.f32", "laravel.json", "laravel.f32")
 LICENSES = {"ci4": "license.md", "laravel": "license.md"}
 

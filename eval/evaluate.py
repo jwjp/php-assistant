@@ -19,17 +19,32 @@ def ask(model: str, framework: str, question: str, docs: list[dict], explain=Fal
     return ollama.post("chat", prepare(model, framework, question, docs, explain))
 
 
-def run(model: str, questions: str, limit: int | None, top: int) -> str:
+def summary(label: str, questions: str, rows: list[dict]) -> str:
+    def count(key: str) -> int:
+        return sum(row[key] for row in rows)
+
+    return (
+        f"| {label} | {questions} | {count('correct')}/{len(rows)} | {count('foreign')} "
+        f"| {count('cut_off')} | {count('seconds') / len(rows):.1f} |"
+    )
+
+
+def run(model: str, questions: str, limit: int | None, top: int, resume: bool) -> str:
     framework = framework_of(questions)
     index = Index(framework) if top else None
-    rows = []
-    tokens = generating = waiting = 0
-    ask(model, framework, "hi", [])  # load the model before timing
-    for question in load(questions)[:limit]:
+    label = f"{model}+docs{top}" if top else model
+    ANSWERS.mkdir(exist_ok=True)
+    path = ANSWERS / f"{label.replace(':', '_').replace('/', '_')}-{questions}.json"
+    rows = json.loads(path.read_text(encoding="utf-8")) if resume and path.exists() else []
+    done = {row["id"] for row in rows}
+    todo = [q for q in load(questions)[:limit] if q["id"] not in done]
+    if todo:
+        ask(model, framework, "hi", [])  # load the model before timing
+    for question in todo:
         start = time.perf_counter()
         docs = find(index, model, framework, question["question"], top) if index else []
-        reply = ask(model, framework, question["question"], docs, questions.endswith("_tasks"))
-        waiting += time.perf_counter() - start
+        explain = questions.endswith("_tasks")
+        reply = ask(model, framework, question["question"], docs, explain)
         answer = reply["message"]["content"]
         rows.append(
             {
@@ -37,27 +52,15 @@ def run(model: str, questions: str, limit: int | None, top: int) -> str:
                 "correct": is_correct(framework, question, answer),
                 "foreign": is_foreign(framework, answer),
                 "cut_off": reply.get("done_reason") == "length",
+                "seconds": round(time.perf_counter() - start, 1),
                 "answer": answer,
                 "docs": [f"{d['source']} | {d['heading']}" for d in docs],
             }
         )
-        tokens += reply["eval_count"]
-        generating += reply["eval_duration"] / 1e9
+        path.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
         print("O" if rows[-1]["correct"] else "x", end="", flush=True)
     print()
-
-    ANSWERS.mkdir(exist_ok=True)
-    label = f"{model}+docs{top}" if top else model
-    path = ANSWERS / f"{label.replace(':', '_').replace('/', '_')}-{questions}.json"
-    path.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
-
-    correct = sum(r["correct"] for r in rows)
-    foreign = sum(r["foreign"] for r in rows)
-    cut_off = sum(r["cut_off"] for r in rows)
-    return (
-        f"| {label} | {questions} | {correct}/{len(rows)} | {foreign} | {cut_off} "
-        f"| {tokens / generating:.1f} | {waiting / len(rows):.1f} |"
-    )
+    return summary(label, questions, rows)
 
 
 def regrade() -> None:
@@ -85,16 +88,17 @@ def main() -> None:
     parser.add_argument(
         "--docs", type=int, default=0, metavar="N", help="add the N best matching chunks"
     )
+    parser.add_argument("--resume", action="store_true", help="keep the saved answers")
     args = parser.parse_args()
     if not args.models:
         return regrade()
     results = [
-        run(model, questions, args.limit, args.docs)
+        run(model, questions, args.limit, args.docs, args.resume)
         for model in args.models
         for questions in args.questions or SETS
     ]
-    print("| model | questions | correct | foreign | cut off | tokens/s | s/answer |")
-    print("|---|---|---|---|---|---|---|")
+    print("| model | questions | correct | foreign | cut off | s/answer |")
+    print("|---|---|---|---|---|---|")
     print("\n".join(results))
 
 

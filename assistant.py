@@ -93,7 +93,7 @@ def prepare(
         *history,
         {"role": "user", "content": prompt},
     ]
-    return request(model, messages, 1200 if explain else 400, stream)
+    return request(model, messages, 1800 if explain else 400, stream)
 
 
 def sources(framework: str, docs: list[dict]) -> list[dict]:

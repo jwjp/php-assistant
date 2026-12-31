@@ -134,7 +134,7 @@ evidence = "php artisan make:middleware"
 [[q]]
 id = "make-request"
 question = "Laravel에서 폼 요청 검증 클래스를 만드는 artisan 명령어는?"
-all = ['php artisan make:request\b']
+all = ['php artisan make:request(?![-\w])']
 reference = "php artisan make:request StorePostRequest"
 source = "validation.md"
 evidence = "php artisan make:request"
