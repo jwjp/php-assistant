@@ -56,7 +56,7 @@ class QuestionTest(unittest.TestCase):
             self.assertEqual(len(ids), len(set(ids)))
 
     def test_evidence_is_in_the_documentation(self):
-        if not (ROOT / "data").exists():
+        if not (ROOT / "data" / "laravel").exists():
             self.skipTest("run fetch_docs.py first")
         for framework, question in self.each():
             page = ROOT / "data" / framework / question["source"]
